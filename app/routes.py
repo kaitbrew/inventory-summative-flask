@@ -31,3 +31,23 @@ def register_routes(app):
         app.inventory.append(item)
         app.next_id += 1
         return jsonify(item), 201
+    
+
+    @app.route('/inventory/<int:item_id>', methods=['PATCH'])
+    def update_item(item_id):
+        data = request.get_json() or {}
+        item = next((i for i in app.inventory if i['id'] == item_id), None)
+        if item is None:
+            return jsonify({'message': 'Item not found'}), 404
+
+        for key in ('name', 'quantity', 'details'):
+            if key in data:
+                item[key] = data[key]
+        return jsonify(item), 200
+
+    @app.route('/inventory/<int:item_id>', methods=['DELETE'])
+    def delete_item(item_id):
+        if not any(i['id'] == item_id for i in app.inventory):
+            return jsonify({'message': 'Item not found'}), 404
+        app.inventory = [i for i in app.inventory if i['id'] != item_id]
+        return '', 204
