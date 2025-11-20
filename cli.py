@@ -35,3 +35,12 @@ def delete_item(args):
         print(f"Deleted item {args.id}")
     else:
         print(f"Error: {resp.text}")
+
+def fetch_external(args):
+    params = {}
+    if args.barcode:
+        params['barcode'] = args.barcode
+    if args.name:
+        params['name'] = args.name
+    resp = requests.get(f"{API_URL}/fetch", params=params)
+    print(resp.json() if resp.ok else f"Error: {resp.text}")
