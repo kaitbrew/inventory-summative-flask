@@ -14,3 +14,8 @@ def view_item(args):
         print(resp.json())
     else:
         print(f"Error:{resp.text}",file=sys.stderr)
+
+def add_item(args):
+    payload={'name':args.name,'quantity': args.quantity}
+    resp=requests.port(api_url,json=payload)
+    print(resp.json() if resp.ok else f"Error: {resp.text}")
