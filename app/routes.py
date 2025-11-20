@@ -51,3 +51,18 @@ def register_routes(app):
             return jsonify({'message': 'Item not found'}), 404
         app.inventory = [i for i in app.inventory if i['id'] != item_id]
         return '', 204
+    
+    @app.route('/inventory/fetch', methods=['GET'])
+    def fetch_external():
+        barcode = request.args.get('barcode')
+        name = request.args.get('name')
+        if not barcode and not name:
+            return jsonify({'message': 'barcode or name query required'}), 400
+
+        product = (fetch_product_by_barcode(barcode)
+                   if barcode
+                   else fetch_product_by_name(name))
+        if not product:
+            return jsonify({'message': 'Product not found in external API'}), 404
+
+        return jsonify(product), 200
